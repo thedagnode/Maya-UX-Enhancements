@@ -1,8 +1,8 @@
 # Maya-UX-Enhancements
-A set of scripts to enhance the user experience in Maya. Keep in mind some of Maya's native scripts are overriden.
+A set of scripts to enhance the user experience in Maya. Keep in mind some of Maya's native scripts are overridden.
 
 Because `MODULE_PATH` seems to be loading in later than `PYTHON_PATH` and `SCRIPT_PATH`
-scripts in modules are not overriding native files. Beause we want them organized we can still put them in folders
+scripts in modules are not overriding native files. Because we want them organized we can still put them in folders
 but we need to add the folder paths directly to `PYTHON_PATH` and `SCRIPT_PATH`
 
 
