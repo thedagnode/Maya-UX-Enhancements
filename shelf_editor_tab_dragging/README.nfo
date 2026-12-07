@@ -1,0 +1,21 @@
+# Why there isn’t a one-liner
+'''
+tabLayout / shelfTabLayout expose:
+-moveTab (programmatic reorder)
+-changeCommand, -selectCommand, etc.
+…but nothing like -movable, -tabsMovable, or -enableDrag.Maya’s UI is built on Qt. The real control is a QTabBar (often subclassed as QmayaTabBar). That class does have setMovable(true), which is exactly what makes tabs draggable. Autodesk simply never wrapped that property into the MEL/Python command layer.That’s why the Script Editor solution you already have (and the shelf version) has to:
+Find the underlying Qt tab bar
+Call setMovable(True) on it
+Listen to the tabMoved signal
+Manually keep Maya’s own data (optionVars / parallel arrays) in sync
+There is no supported shelfTabLayout -e -movable true or equivalent.
+'''
+
+# shelf tab dragging
+shelf.mel # file edited
+syncShelfTabsAfterQtMove.mel
+shelfTabDrag.py
+
+
+
+

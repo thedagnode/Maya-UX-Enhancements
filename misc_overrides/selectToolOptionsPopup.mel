@@ -1,0 +1,46 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+global proc selectToolOptionsPopup()
+{
+
+	menuItem -radialPosition "W"
+		-label (uiRes("m_selectToolOptionsPopup.kPaintSelect"))
+		-command ("ArtPaintSelectTool");
+
+	menuItem -radialPosition "E"
+		-label (uiRes("m_selectToolOptionsPopup.kLassoSelect"))
+		-command ("LassoTool");
+
+// START EDIT
+	menuItem -radialPosition "SW"
+		-label "select children"
+		-sourceType "python"
+		-command "import dag_selection_utils; dag_selection_utils.sel_children()";
+
+	menuItem -radialPosition "SE"
+		-label "select joint hierarchy"
+		-sourceType "python"
+		-command "import dag_selection_utils; dag_selection_utils.sel_jnt_hi()";
+// END EDIT
+		
+	//
+	// Lower non-gestural menus
+	//
+	commonSelectionConstraintsOptionsPopup();
+
+	//
+	// North submenu
+	//
+	commonReflectionOptionsPopup();
+
+
+	//
+	// South submenu
+	//
+	commonSelectOptionsPopup();
+}

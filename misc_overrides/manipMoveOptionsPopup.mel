@@ -1,0 +1,44 @@
+// ===========================================================================
+//  manipMoveOptionsPopup.mel  (override)
+//
+//  Move tool marking menu (W + LMB / Ctrl+Shift+RMB with Move active).
+//
+//  Native Maya's version only calls translateMarkingMenuImpl(), so this
+//  override calls the same proc and then adds a "Transform Utils" submenu.
+//  The native menu is built exactly as before, and any changes Autodesk
+//  makes to translateMarkingMenuImpl are picked up automatically.
+//
+//  Replaces the old transformToolOptionsPopup.mel (which nothing called).
+// ===========================================================================
+
+global proc manipMoveOptionsPopup()
+{
+	// Parent menu has already been created
+	//
+	translateMarkingMenuImpl();
+
+	// START EDIT
+	// Non-radial submenu in the list below the radial items, so it can't
+	// collide with whatever radial slots the native menu uses.
+	menuItem -divider true;
+	menuItem -label "Transform Utils" -subMenu true;
+
+		menuItem -label "Layout in square"
+			-sourceType "python"
+			-command "import dag_transform_utils; dag_transform_utils.layout_in_square()";
+
+		menuItem -label "Swap objects"
+			-sourceType "python"
+			-command "import dag_transform_utils; dag_transform_utils.swap_objs()";
+
+		menuItem -label "Move with point constraint"
+			-sourceType "python"
+			-command "import dag_transform_utils; dag_transform_utils.move_pc()";
+
+		menuItem -label "Move to ground"
+			-sourceType "python"
+			-command "import dag_transform_utils; dag_transform_utils.move_to_ground()";
+
+	setParent -menu ..;
+	// END EDIT
+}

@@ -1,0 +1,6 @@
+# adds, "select every nth vertex/edge/polygon/" to left click in edge component mode
+polyConvertMM.mel
+polyConvertMM.res.mel  
+polySelectEdgeRingLoop.mel
+polySelectEdgesEveryN.mel
+	

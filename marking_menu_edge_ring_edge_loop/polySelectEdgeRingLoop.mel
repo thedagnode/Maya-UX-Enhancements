@@ -1,0 +1,108 @@
+// source polySelectEdgeRingLoop;
+
+global string $polySelectEdgeRingUISliderWin;
+global string $polySelectEdgeRingUISlider;
+  
+//--------------------------------------------------
+// Echoes the value of a slider in the script window
+//--------------------------------------------------
+global proc getPolySelectEdgeRingUI() {
+    global string $polySelectEdgeRingUISlider;
+      
+    int $val = `intSliderGrp -q -v $polySelectEdgeRingUISlider`;
+    print $val;
+    
+    if(`optionVar -ex "nthEdgeRing"`){
+        }
+    optionVar -sv "nthEdgeRing" $val;
+}
+
+//--------------------------------------------------
+// Main proc
+//--------------------------------------------------
+global proc polySelectEdgeRingUI() {
+    global string $polySelectEdgeRingUISliderWin; 
+    global string $polySelectEdgeRingUISlider;
+    int $v = `optionVar -q "nthEdgeRing"`;
+    
+    int $doesExist = `window -exists $polySelectEdgeRingUISliderWin`;
+    if($doesExist == 0) {
+        
+        $polySelectEdgeRingUISliderWin = `window
+                        -t "Set Nth Edge Ring Selection"`
+                        ;
+
+        windowPref  -w 420
+                    -h 50
+                    -topLeftCorner 500 1000
+                    $polySelectEdgeRingUISliderWin
+                    ;
+                            
+        columnLayout;
+        
+        $polySelectEdgeRingUISlider = `intSliderGrp -columnWidth 1 50
+                            -label "test"
+                            -field true
+                            -value $v
+                            -cc "getPolySelectEdgeRingUI"
+                            -minValue 1 -maxValue 10`;
+
+    }
+    showWindow $polySelectEdgeRingUISliderWin;
+}
+
+
+
+global string $polySelectEdgeLoopUISliderWin;
+global string $polySelectEdgeLoopUISlider;
+  
+//--------------------------------------------------
+// Echoes the value of a slider in the script window
+//--------------------------------------------------
+global proc getPolySelectEdgeLoopUI() {
+    global string $polySelectEdgeLoopUISlider;
+      
+    int $val = `intSliderGrp -q -v $polySelectEdgeLoopUISlider`;
+    print $val;
+    
+    if(`optionVar -ex "nthEdgeLoop"`){
+        }
+    optionVar -sv "nthEdgeLoop" $val;
+}
+
+//--------------------------------------------------
+// Main proc
+//--------------------------------------------------
+global proc polySelectEdgeLoopUI() {
+    global string $polySelectEdgeLoopUISliderWin; 
+    global string $polySelectEdgeLoopUISlider;
+    int $v = `optionVar -q "nthEdgeLoop"`;
+    
+    int $doesExist = `window -exists $polySelectEdgeLoopUISliderWin`;
+    if($doesExist == 0) {
+        
+        $polySelectEdgeLoopUISliderWin = `window
+                        -t "Set Nth Edge Loop Selection"`
+                        ;
+
+        windowPref  -w 420
+                    -h 50
+                    -topLeftCorner 500 1000
+                    $polySelectEdgeLoopUISliderWin
+                    ;
+                            
+        columnLayout;
+        
+        $polySelectEdgeLoopUISlider = `intSliderGrp -columnWidth 1 50
+                            -label "test"
+                            -field true
+                            -value $v
+                            -cc "getPolySelectEdgeLoopUI"
+                            -minValue 1 -maxValue 10`;
+
+    }
+    showWindow $polySelectEdgeLoopUISliderWin;
+}
+
+
+

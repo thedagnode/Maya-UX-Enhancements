@@ -1,0 +1,12 @@
+# to edit a Maya native marking menu, you need to also add the label to the .res file such as: "kLocator"
+
+EX:
+	contextPolyToolsDefaultMM.mel		-		menuItem
+													-label (uiRes("m_contextPolyToolsDefaultMM.kLocator"))
+												
+	contextPolyToolsDefaultMM.res.mel	-		displayString -replace -value "Locator" m_contextPolyToolsDefaultMM.kLocator;
+
+
+# add "Create Locator" to the PolyTools marking menu
+contextPolyToolsDefaultMM.mel
+contextPolyToolsDefaultMM.res.mel

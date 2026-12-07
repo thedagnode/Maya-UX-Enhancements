@@ -1,0 +1,103 @@
+global proc contextPolyToolsDefaultUserMM( string $parent )
+{
+    if (!`popupMenu -query -exists $parent`) return;
+
+    // items to remove, matched by command string (labels are localized)
+    string $kill[] = {
+		"CreatePolygonDisc",
+		"CreatePolygonDiscOptions"
+		};
+
+    // item to insert Disc after, matched by command string
+	string $anchorCmd = "CreatePolygonGear";
+    string $anchor = "";
+
+    string $items[] = `popupMenu -query -itemArray $parent`;
+    string $item;
+    for ($item in $items)
+    {
+        if (`menuItem -query -divider $item`) continue;
+        string $cmd = `menuItem -query -command $item`;
+
+        if ($cmd == $anchorCmd)
+            $anchor = $item;
+
+        if (stringArrayContains($cmd, $kill))
+            deleteUI -menuItem $item;
+    }
+
+
+
+	menuItem
+		-label "Locator"
+		-command "CreateLocator" 
+		-radialPosition "NE"
+		-enableCommandRepeat 1
+		-image "locator.png"
+		;
+		
+/////////////////////////////////////////////////////////////////////////// 
+// THIS
+///////////////////////////////////////////////////////////////////////////
+
+		
+    // // zoom at the top
+    // menuItem
+        // -label "zoom"
+        // -command "panZoomCtx -e -zoomMode PanZoomContext;setToolTo PanZoomContext;"
+        // -image "PanZoom.png"
+        // -ia "";
+
+    // // Disc, re-inserted lower down
+    // if ($anchor != "")
+    // {
+        // string $disc = `menuItem
+            // -label (uiRes("m_contextPolyToolsDefaultMM.kPolyDisc"))
+            // -annotation (getRunTimeCommandAnnotation("CreatePolygonDisc"))
+            // -command "CreatePolygonDisc"
+            // -enableCommandRepeat 1
+            // -version 2018
+            // -image "polyDisc.png"
+            // -ia $anchor`;
+
+        // menuItem -optionBox true
+            // -annotation (getRunTimeCommandAnnotation("CreatePolygonDiscOptions"))
+            // -command "CreatePolygonDiscOptions"
+            // -ia $disc;
+    // }
+    // else
+        // warning "UserMM: anchor item not found, Disc was removed but not re-added.";
+
+
+
+
+///////////////////////////////////////////////////////////////////////////
+// OR THIS
+///////////////////////////////////////////////////////////////////////////
+
+    // Disc, re-inserted at top
+	string $disc = `menuItem
+		-label (uiRes("m_contextPolyToolsDefaultMM.kPolyDisc"))
+		-annotation (getRunTimeCommandAnnotation("CreatePolygonDisc"))
+		-command "CreatePolygonDisc"
+		-enableCommandRepeat 1
+		-version 2018
+		-image "polyDisc.png"
+		-ia ""`;
+
+	menuItem -optionBox true
+		-annotation (getRunTimeCommandAnnotation("CreatePolygonDiscOptions"))
+		-command "CreatePolygonDiscOptions"
+		-ia $disc;
+
+    // zoom at the top
+    menuItem
+        -label "zoom"
+        -command "panZoomCtx -e -zoomMode PanZoomContext;setToolTo PanZoomContext;"
+        -image "PanZoom.png"
+        -ia "";
+
+
+
+    setParent -menu $parent;
+}

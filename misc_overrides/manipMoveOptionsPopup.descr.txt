@@ -1,0 +1,2 @@
+# adding a menuitem to w+lmb
+manipMoveOptionsPopup.mel

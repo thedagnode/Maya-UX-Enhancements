@@ -1,0 +1,8 @@
+# Edited the shelfEditorWindow.py to work with relative paths to icons
+# When you browse, if the icon is along Maya:s iconpath it will be printed to the textfield and saved relative
+# edit the path in the textfield also works now
+shelfEditorDialog.mel           #
+shelfEditorWindow.py            # Edited to allow relative paths for icons and made the text background transparency 0.3 by default
+shelfEditorWindow_res.py        #
+shelfButtonPMO.mel				# this is the rmb menu on each shelf button where you can select to edit the shelf button - basically opens the Shelf Editor
+								# but it needs to open the modified shelf editor so I had to edit 3 lines

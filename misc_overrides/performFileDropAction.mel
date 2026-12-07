@@ -1,0 +1,106 @@
+// ===========================================================================
+//  performFileDropAction.mel  (override of Maya's native version)
+//
+//  Native Maya (2025/2026) silently imports any file dropped on the viewport.
+//  This version asks whether to Import, Open or Reference the file, and asks
+//  for a namespace when importing or referencing.
+//
+//  Based on the idea of Randall Hess's script; rewritten with fixes:
+//    - Cancel in the namespace prompt now cancels the whole action
+//    - The file's base name is offered as the default namespace
+//      (the typed namespace is used as-is, not run through basenameEx)
+//    - Empty namespace = no namespace
+//    - File type passed explicitly for common formats (ma, mb, fbx, obj)
+//    - Errors are caught and reported instead of aborting mid-way
+//    - Open no longer goes through performFileAction (which stopped
+//      working for this in newer Maya); uses saveChanges + file -open
+//
+//  Deploy via your module / native_scripts_override folder.
+//  Do NOT copy it over the file in Maya's install directory.
+// ===========================================================================
+
+// Returns the namespace typed by the user, or "<cancel>" if cancelled.
+global proc string fileDrop_namespacePrompt(string $default)
+{
+	string $result = `promptDialog
+		-title "Namespace"
+		-message "Namespace (leave empty for none):"
+		-text $default
+		-button "OK" -button "Cancel"
+		-defaultButton "OK" -cancelButton "Cancel"
+		-dismissString "Cancel"`;
+
+	if ($result != "OK")
+		return "<cancel>";
+
+	return strip(`promptDialog -query -text`);
+}
+
+// Maya file type for common extensions, "" lets Maya decide.
+global proc string fileDrop_fileType(string $file)
+{
+	string $ext = tolower(fileExtension($file));
+	switch ($ext) {
+		case "ma":  return "mayaAscii";
+		case "mb":  return "mayaBinary";
+		case "fbx":
+			if (!`pluginInfo -q -loaded fbxmaya`)   catchQuiet(`loadPlugin -quiet fbxmaya`);
+			return "FBX";
+		case "obj":
+			if (!`pluginInfo -q -loaded objExport`) catchQuiet(`loadPlugin -quiet objExport`);
+			return "OBJ";
+	}
+	return "";
+}
+
+global proc int performFileDropAction(string $theFile)
+{
+	string $response = `confirmDialog
+		-title "Dropped File"
+		-message ("What would you like to do with:\n" + $theFile)
+		-button "Import" -button "Open" -button "Reference" -button "Cancel"
+		-defaultButton "Cancel" -cancelButton "Cancel" -dismissString "Cancel"`;
+
+	if ($response == "Cancel")
+		return 1;
+
+	if ($response == "Open") {
+		// Open directly. saveChanges() shows Maya's usual
+		// "Save changes?" prompt (incl. Save As for untitled scenes)
+		// and only runs the command if you don't cancel.
+		string $openCmd = "file -force -open";
+		string $openType = fileDrop_fileType($theFile);
+		if ($openType != "")
+			$openCmd += " -type \"" + $openType + "\"";
+		$openCmd += " \"" + encodeString($theFile) + "\"";
+
+		int $ok = saveChanges($openCmd);
+
+		// Add to File > Recent Files like a normal open.
+		if ($ok && `exists addRecentFile` && `file -q -sceneName` != "")
+			addRecentFile($theFile, ($openType != "" ? $openType : "mayaAscii"));
+		return $ok;
+	}
+
+	// Import or Reference
+	string $ns = fileDrop_namespacePrompt(basenameEx($theFile));
+	if ($ns == "<cancel>")
+		return 1;
+
+	string $cmd = ($response == "Reference") ? "file -reference" : "file -import";
+
+	string $type = fileDrop_fileType($theFile);
+	if ($type != "")
+		$cmd += " -type \"" + $type + "\"";
+
+	if ($ns != "")
+		$cmd += " -namespace \"" + $ns + "\"";
+
+	$cmd += " \"" + encodeString($theFile) + "\"";
+
+	if (catch(`eval $cmd`)) {
+		warning ("File drop: " + tolower($response) + " failed for " + $theFile);
+		return 0;
+	}
+	return 1;
+}

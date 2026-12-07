@@ -1,0 +1,75 @@
+// syncShelfTabsAfterQtMove.mel
+// Called after Qt has already reordered the visual tabs.
+// Indices are 1-based (same as tabLayout / optionVar numbering).
+
+// --- helpers (must be global / top-level) ---
+
+global proc string[] _shelfGetVars(int $i)
+{
+    string $vars[];
+    $vars[0] = `optionVar -q ("shelfName"    + $i)`;
+    $vars[1] = `optionVar -q ("shelfFile"    + $i)`;
+    $vars[2] = `optionVar -q ("shelfAlign"   + $i)`;
+    $vars[3] = `optionVar -q ("shelfVersion" + $i)`;
+    $vars[4] = `optionVar -q ("shelfLoad"    + $i)`;   // stored as string
+    return $vars;
+}
+
+global proc _shelfSetVars(int $i, string $vars[])
+{
+    optionVar
+        -sv ("shelfName"    + $i) $vars[0]
+        -sv ("shelfFile"    + $i) $vars[1]
+        -sv ("shelfAlign"   + $i) $vars[2]
+        -sv ("shelfVersion" + $i) $vars[3]
+        -iv ("shelfLoad"    + $i) ((int)$vars[4]);
+}
+
+// --- main entry point ---
+
+global proc syncShelfTabsAfterQtMove(int $from, int $to)
+{
+    global string $gShelfTopLevel;
+
+    if (!`shelfTabLayout -exists $gShelfTopLevel`)
+        return;
+
+    int $num = `shelfTabLayout -q -numberOfChildren $gShelfTopLevel`;
+    if ($from < 1 || $from > $num || $to < 1 || $to > $num || $from == $to)
+        return;
+
+    // 1. Grab the moved shelf's data
+    string $tmp[] = _shelfGetVars($from);
+
+    // 2. Shift the others
+    if ($from < $to) {
+        int $i;
+        for ($i = $from; $i < $to; ++$i) {
+            string $v[] = _shelfGetVars($i + 1);
+            _shelfSetVars($i, $v);
+        }
+    } else {
+        int $i;
+        for ($i = $from; $i > $to; --$i) {
+            string $v[] = _shelfGetVars($i - 1);
+            _shelfSetVars($i, $v);
+        }
+    }
+
+    // 3. Write the moved shelf into its new slot
+    _shelfSetVars($to, $tmp);
+
+    // 4. Keep selectedShelf preference correct
+    int $sel = `optionVar -q selectedShelf`;
+    if ($sel == $from) {
+        optionVar -iv selectedShelf $to;
+    } else if ($from < $to && $sel > $from && $sel <= $to) {
+        optionVar -iv selectedShelf ($sel - 1);
+    } else if ($from > $to && $sel >= $to && $sel < $from) {
+        optionVar -iv selectedShelf ($sel + 1);
+    }
+
+    // 5. Make sure the tabLayout selection matches
+    shelfTabLayout -e -selectTabIndex $to $gShelfTopLevel;
+    shelfTabChange();   // existing callback – updates load / style etc.
+}
