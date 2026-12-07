@@ -8,7 +8,9 @@ but we need to add the folder paths directly to `PYTHON_PATH` and `SCRIPT_PATH`
 
 
 Edit Maya.env to point to where your 09_ux_enhancements directory is.
+
 Ex: `%USERPROFILE%/Documents/maya/2027/prefs/scripts/09_ux_enhancements/`
 
-Then:<br>
+Then:
+
 `CONFIG_DIR = %USERPROFILE%/Documents/maya/2027/prefs/scripts/`
